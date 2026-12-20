@@ -1,506 +1,1570 @@
---// WINDUI | Version 1.0.0
+--// LOSERHUB | Version 1.1.0
+--// English / Portuguese (Brazil) / Spanish
 
 -- Services
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local HttpService = game:GetService("HttpService")
-
--- Local Player
-local LocalPlayer = Players.LocalPlayer
-
--- Character
-local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
-local Humanoid = Character:WaitForChild("Humanoid")
-local RootPart = Character:WaitForChild("HumanoidRootPart")
-
--- Config
-local CONFIG = {
-    Nane = "LoserHub",
-    Version = "1.0.0",
-    Dev = "GroupLoser",
-} 
-
--- WindUI Library
- local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))() 
-
-local LP = LocalPlayer
-local UIS = UserInputService
-local Camera = workspace.CurrentCamera
-local CAS = game:GetService("ContextActionService")
 local Stats = game:GetService("Stats")
-local MPS = game:GetService("MarketplaceService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local HttpService = game:GetService("HttpService")
+local LocalizationService = game:GetService("LocalizationService")
 
-local getChar = function() return LocalPlayer.Character end
-local getHum = function() local c = LocalPlayer.Character return c and c:FindFirstChildOfClass("Humanoid") end
-local getRoot = function() local c = LocalPlayer.Character return c and c:FindFirstChild("HumanoidRootPart") end
-local function notificar(t, c) WindUI:Notify({ Title = t, Content = c, Duration = 3 }) end
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
 
-local S = {
-    Speed = 16, SpeedOn = false,
-    Jump = 50, JumpOn = false,
-    InfJump = false, Noclip = false,
-    FlyVel = 60, God = false,
-    Invis = false, Escala = 1,
+-- Configuration
+local CONFIG = {
+    Version = "1.1.0",
+
+-- WindUI
+local WindUIVersion = "1.6.66"
+local WindUI = loadstring(game:HttpGet(
+    "https://github.com/Footagesus/WindUI/releases/download/"
+    .. WindUIVersion .. "/main.lua"
+))()
+
+-- Language dictionaries
+local TXT = {
+    en = {
+        movement = "Movement",
+        player = "Player",
+        visual = "Visual",
+        camera = "Camera",
+        teleport = "Teleport",
+        information = "Information",
+        detection = "Detection",
+        language = "Language",
+
+        fly = "Fly",
+        flySpeed = "Fly Speed",
+        walkSpeed = "Walk Speed",
+        jumpPower = "Jump Power",
+        infiniteJump = "Infinite Jump",
+        noclip = "Noclip",
+
+        godMode = "God Mode",
+        invisible = "Invisibility",
+        reset = "Reset Character",
+        respawn = "Respawn at Same Position",
+        characterSize = "Character Size",
+        gravity = "World Gravity",
+        freeze = "Freeze Character",
+
+        esp = "Player ESP",
+        highlight = "Player Highlight",
+        names = "Show Names",
+        distance = "Show Distance",
+        boxes = "Show Boxes",
+        fov = "Camera FOV",
+
+        freeCamera = "Free Camera",
+        freeCameraSpeed = "Free Camera Speed",
+        firstPerson = "First Person",
+        thirdPerson = "Third Person",
+        cameraShake = "Camera Shake",
+
+        selectPlayer = "Select Player",
+        refreshPlayers = "Refresh Player List",
+        teleportPlayer = "Teleport to Player",
+        teleportSpawn = "Teleport to Spawn",
+        savePosition = "Save Current Position",
+        returnPosition = "Return to Saved Position",
+
+        playerName = "Player Name",
+        userId = "User ID",
+        gameName = "Game Name",
+        fps = "FPS",
+        ping = "Ping",
+        version = "Hub Version",
+        executor = "Executor",
+
+        scanEnvironment = "Scan Environment",
+        scanPlayers = "Scan Player Activity",
+        clearSuspects = "Clear Suspects",
+
+        selectLanguage = "Select Language",
+        languageSaved = "Language saved. Reopening hub...",
+
+        loaded = "LoserHub loaded successfully.",
+        noPlayer = "Select a player first.",
+        noPosition = "No saved position.",
+        saved = "Position saved.",
+        noSpawn = "No spawn location found.",
+        unknown = "Unknown",
+        suspicious = "Possible suspicious activity detected.",
+        noSuspicious = "No unusual values detected."
+    },
+
+    pt = {
+        movement = "Movimento",
+        player = "Jogador",
+        visual = "Visual",
+        camera = "Câmera",
+        teleport = "Teleporte",
+        information = "Informações",
+        detection = "Detecção",
+        language = "Idioma",
+
+        fly = "Voar",
+        flySpeed = "Velocidade do Fly",
+        walkSpeed = "Velocidade de Movimento",
+        jumpPower = "Força do Pulo",
+        infiniteJump = "Pulo Infinito",
+        noclip = "Atravessar Objetos",
+
+        godMode = "Modo Invulnerável",
+        invisible = "Invisibilidade",
+        reset = "Reiniciar Personagem",
+        respawn = "Renascer na Mesma Posição",
+        characterSize = "Tamanho do Personagem",
+        gravity = "Gravidade do Mundo",
+        freeze = "Congelar Personagem",
+
+        esp = "ESP de Jogadores",
+        highlight = "Destacar Jogadores",
+        names = "Mostrar Nomes",
+        distance = "Mostrar Distância",
+        boxes = "Mostrar Caixas",
+        fov = "FOV da Câmera",
+
+        freeCamera = "Câmera Livre",
+        freeCameraSpeed = "Velocidade da Câmera Livre",
+        firstPerson = "Primeira Pessoa",
+        thirdPerson = "Terceira Pessoa",
+        cameraShake = "Tremor da Câmera",
+
+        selectPlayer = "Escolher Jogador",
+        refreshPlayers = "Atualizar Lista de Jogadores",
+        teleportPlayer = "Teletransportar até Jogador",
+        teleportSpawn = "Teletransportar até o Spawn",
+        savePosition = "Salvar Posição Atual",
+        returnPosition = "Voltar à Posição Salva",
+
+        playerName = "Nome do Jogador",
+        userId = "ID do Usuário",
+        gameName = "Nome do Jogo",
+        fps = "FPS",
+        ping = "Ping",
+        version = "Versão do Hub",
+        executor = "Executor",
+
+        scanEnvironment = "Verificar Ambiente",
+        scanPlayers = "Verificar Atividade dos Jogadores",
+        clearSuspects = "Limpar Suspeitos",
+
+        selectLanguage = "Escolher Idioma",
+        languageSaved = "Idioma salvo. Reabrindo hub...",
+
+
+        loaded = "LoserHub carregado com sucesso.",
+        noPlayer = "Escolha um jogador primeiro.",
+        noPosition = "Nenhuma posição salva.",
+        saved = "Posição salva.",
+        noSpawn = "Nenhum local de spawn encontrado.",
+        unknown = "Desconhecido",
+        suspicious = "Possível atividade suspeita detectada.",
+        noSuspicious = "Nenhum valor incomum detectado."
+    },
+
+    es = {
+        movement = "Movimiento",
+        player = "Jugador",
+        visual = "Visual",
+        camera = "Cámara",
+        teleport = "Teletransporte",
+        information = "Información",
+        detection = "Detección",
+        language = "Idioma",
+
+        fly = "Volar",
+        flySpeed = "Velocidad de Vuelo",
+        walkSpeed = "Velocidad de Movimiento",
+        jumpPower = "Fuerza de Salto",
+        infiniteJump = "Salto Infinito",
+        noclip = "Atravesar Objetos",
+
+        godMode = "Modo Invulnerable",
+        invisible = "Invisibilidad",
+        reset = "Reiniciar Personaje",
+        respawn = "Reaparecer en la Misma Posición",
+        characterSize = "Tamaño del Personaje",
+        gravity = "Gravedad del Mundo",
+        freeze = "Congelar Personaje",
+
+        esp = "ESP de Jugadores",
+        highlight = "Resaltar Jugadores",
+        names = "Mostrar Nombres",
+        distance = "Mostrar Distancia",
+        boxes = "Mostrar Cajas",
+        fov = "FOV de Cámara",
+
+        freeCamera = "Cámara Libre",
+        freeCameraSpeed = "Velocidad de Cámara Libre",
+        firstPerson = "Primera Persona",
+        thirdPerson = "Tercera Persona",
+        cameraShake = "Vibración de Cámara",
+
+        selectPlayer = "Elegir Jugador",
+        refreshPlayers = "Actualizar Lista de Jugadores",
+        teleportPlayer = "Teletransportarse al Jugador",
+        teleportSpawn = "Teletransportarse al Spawn",
+        savePosition = "Guardar Posición Actual",
+        returnPosition = "Volver a la Posición Guardada",
+
+        playerName = "Nombre del Jugador",
+        userId = "ID de Usuario",
+        gameName = "Nombre del Juego",
+        fps = "FPS",
+        ping = "Ping",
+        version = "Versión del Hub",
+        executor = "Ejecutor",
+
+        scanEnvironment = "Escanear Entorno",
+        scanPlayers = "Escanear Actividad de Jugadores",
+        clearSuspects = "Limpiar Sospechosos",
+
+        selectLanguage = "Elegir Idioma",
+        languageSaved = "Idioma guardado. Reiniciando hub...",
+
+        loaded = "LoserHub cargado correctamente.",
+        noPlayer = "Elige un jugador primero.",
+        noPosition = "No hay posición guardada.",
+        saved = "Posición guardada.",
+        noSpawn = "No se encontró ningún spawn.",
+        unknown = "Desconocido",
+        suspicious = "Posible actividad sospechosa detectada.",
+        noSuspicious = "No se detectaron valores inusuales."
+    }
 }
 
--- Languages
--- Paste this before 'CreateWindow()'
-WindUI:Localization({ -- it automatically detects the user's language 
-    Enabled = true,
-    Prefix = "loc:",
-    DefaultLanguage = "pt-br",
-    Translations = {
-        ["pt-br"] = {
-                   ["WELCOME"] = "Bem vindo a o LoserHub!",
-  ["HUB_NAME"] = "LoserHub",
-},
+-- Language setup
+local function detectLanguage()
+    local success, locale = pcall(function()
+        return LocalizationService.RobloxLocaleId
+    end)
 
+    if success then
+        locale = tostring(locale):lower()
 
-            ["en"]  =  {
-                   ["WELCOME"]  =  "Welcome to LoserHub!",
- ["HUB_NAME"] = "LoserHub",
-},
-
-           ["es"]  =  {
-                  ["WELCOME"]  =  "¡Bienvenido a LoserHub!",
- ["HUB_NAME"] = "LoserHub",
-},
-}
-})
-
---// Window
- local Window = WindUI:CreateWindow({
-    Title = "loc:HUB_NAME",
-    Icon = "home",
-    Author = "GroupLoser",
-    Theme = "Dark",
-}) 
-
- --// Tab
-local Tab = Window:Tab({
-    Title = "Principal",
-    Icon = "home"
-})
-
- --// Configs
-local ConfigManager = Window.ConfigManager
-local myConfig = ConfigManager:CreateConfig("config1")
-
---// Toggle
-local ToggleElement = Tab:Toggle({
-    Title = "Toggle Example",
-    Flag = "ToggleElement",
-    Callback = function(v)
-        print("Toggle: " .. tostring(v))
+        if locale:sub(1, 2) == "pt" then
+            return "pt"
+        elseif locale:sub(1, 2) == "es" then
+            return "es"
+        end
     end
-})
 
---// 
-myConfig:Load()  
+    return "en"
+end
 
-local Mov = Window:Tab({ Title = "Movimento", Icon = "move" })
+-- Save system
+local SAVE_FILE = "LoserHub_Config.json"
 
-    -- Fly
-    local bv, bg, flyConn
-    local function pararFly()
-        if flyConn then flyConn:Disconnect() flyConn = nil end
-        if bv then bv:Destroy() bv = nil end
-        if bg then bg:Destroy() bg = nil end
-        local h = getHum() if h then h.PlatformStand = false end
-    end
-    local function iniciarFly()
-        local root, hum = getRoot(), getHum()
-        if not root or not hum then return end
-        pararFly()
-        bv = Instance.new("BodyVelocity")
-        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-        bv.Velocity = Vector3.zero
-        bv.Parent = root
-        bg = Instance.new("BodyGyro")
-        bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-        bg.P = 9e4
-        bg.Parent = root
-        hum.PlatformStand = true
-        flyConn = RunService.RenderStepped:Connect(function()
-            local cf = Camera.CFrame
-            local md = hum.MoveDirection
-            local dir = Vector3.zero
-            if md.Magnitude > 0 then
-                local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z).Unit
-                local right = Vector3.new(cf.RightVector.X, 0, cf.RightVector.Z).Unit
-                dir = cf.LookVector * md:Dot(look) + cf.RightVector * md:Dot(right)
+local function readSave()
+    if isfile and readfile then
+        local success, result = pcall(function()
+            if isfile(SAVE_FILE) then
+                return HttpService:JSONDecode(readfile(SAVE_FILE))
             end
-            if UIS:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
-            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.yAxis end
-            bv.Velocity = dir * S.FlyVel
-            bg.CFrame = cf
+        end)
+
+        if success and type(result) == "table" then
+            return result
+        end
+    end
+
+    return {}
+end
+
+local save = readSave()
+
+local function writeSave()
+    if writefile then
+        pcall(function()
+            writefile(SAVE_FILE, HttpService:JSONEncode(save))
+        end)
+    end
+end
+
+local language = save.lang or "en"
+
+if not TXT[language] then
+    language = "en"
+end
+
+local function L(key)
+    return TXT[language][key] or TXT.en[key] or key
+end
+
+-- Key system
+local function generateSessionId()
+    local chars = "abcdefghijklmnopqrstuvwxyz"
+    local result = ""
+
+    for _ = 1, 12 do
+        local index = math.random(1, #chars)
+        result ..= chars:sub(index, index)
+    end
+
+    return result
+end
+
+if not save.sid then
+    save.sid = generateSessionId()
+end
+
+local userId = tostring(LocalPlayer.UserId)
+
+if save.uid ~= userId then
+    save.uid = userId
+    save.sid = generateSessionId()
+    save.keyOk = nil
+end
+
+local function generateKey(uid, sid)
+    local hash = 7
+    local source = tostring(uid) .. tostring(sid) .. CONFIG.Salt
+
+    for index = 1, #source do
+        hash = (hash * 31 + source:byte(index)) % 1000000
+    end
+
+    return string.format("%06d", hash)
+end
+
+local function isKeyValid(key)
+    return tostring(key) == generateKey(userId, save.sid)
+end
+
+writeSave()
+
+-- Runtime variables
+local hubGen
+local connections = {}
+local espObjects = {}
+
+local savedPosition
+local selectedPlayer
+
+local flying = false
+local noclip = false
+local freeCamera = false
+local frozen = false
+local infiniteJump = false
+local cameraShake = false
+
+local flySpeed = 50
+local cameraSpeed = 50
+
+local originalGravity = workspace.Gravity
+local originalCameraType = Enum.CameraType.Custom
+local originalCameraSubject = nil
+
+local showNames = true
+local showDistance = true
+local showHighlights = true
+local showBoxes = true
+
+-- Utilities
+local function notify(message, title)
+    pcall(function()
+        WindUI:Notify({
+            Title = title or "LoserHub",
+            Content = message,
+            Duration = 3
+        })
+    end)
+end
+
+local function addConnection(connection)
+    table.insert(connections, connection)
+    return connection
+end
+
+local function disconnectAll()
+    for _, connection in ipairs(connections) do
+        pcall(function()
+            connection:Disconnect()
         end)
     end
 
-    Mov:Toggle({ Title = "Fly (voar)", Desc = "WASD/joystick + Espaço sobe, Ctrl desce", Default = false,
-        Callback = function(v) if v then iniciarFly() else pararFly() end end })
-    Mov:Slider({ Title = "Velocidade do Fly", Value = { Min = 10, Max = 300, Default = 60 },
-        Callback = function(v) S.FlyVel = v end })
+    table.clear(connections)
+end
 
-    -- Speed
-    Mov:Toggle({ Title = "Speed (velocidade)", Default = false,
-        Callback = function(v)
-            S.SpeedOn = v
-            local h = getHum() if h then h.WalkSpeed = v and S.Speed or 16 end
-        end })
-    Mov:Slider({ Title = "Valor da velocidade", Value = { Min = 16, Max = 250, Default = 16 },
-        Callback = function(v)
-            S.Speed = v
-            local h = getHum() if h and S.SpeedOn then h.WalkSpeed = v end
-        end })
+local function getCharacter(player)
+    return (player or LocalPlayer).Character
+end
 
-    -- Jump Power
-    Mov:Toggle({ Title = "Jump Power (força do pulo)", Default = false,
-        Callback = function(v)
-            S.JumpOn = v
-            local h = getHum()
-            if h then h.UseJumpPower = true h.JumpPower = v and S.Jump or 50 end
-        end })
-    Mov:Slider({ Title = "Valor do pulo", Value = { Min = 50, Max = 400, Default = 50 },
-        Callback = function(v)
-            S.Jump = v
-            local h = getHum()
-            if h and S.JumpOn then h.UseJumpPower = true h.JumpPower = v end
-        end })
+local function getHumanoid(player)
+    local character = getCharacter(player)
+    return character and character:FindFirstChildOfClass("Humanoid")
+end
 
-    -- Infinite Jump
-    UIS.JumpRequest:Connect(function()
-        if S.InfJump then
-            local h = getHum() if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
-        end
-    end)
-Mov:Toggle({ Title = "Infinite Jump (pulo infinito)", Default = false,
-    Callback = function(v) S.InfJump = v end })
+local function getRoot(player)
+    local character = getCharacter(player)
+    return character and character:FindFirstChild("HumanoidRootPart")
+end
 
--- Noclip
-RunService.Stepped:Connect(function()
-    if S.Noclip then
-        local c = getChar()
-        if c then
-            for _, p in ipairs(c:GetDescendants()) do
-                if p:IsA("BasePart") then p.CanCollide = false end
-            end
+local function getPlayerNames()
+    local names = {}
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            table.insert(names, player.Name)
         end
     end
-end)
-Mov:Toggle({ Title = "Noclip (atravessar objetos)", Default = false,
-    Callback = function(v) S.Noclip = v end })
 
-------------------------------------------------------------------
--- Player
-------------------------------------------------------------------
-local Jog = Window:Tab({ Title = "Jogador", Icon = "user" })
+    table.sort(names)
 
--- God Mode
-local ff
-RunService.Heartbeat:Connect(function()
-    if S.God then
-        local h = getHum()
-        if h then h.MaxHealth = 1e9 h.Health = 1e9 end
+    if #names == 0 then
+        table.insert(names, L("unknown"))
     end
-end)
-Jog:Toggle({ Title = "God Mode (invulnerabilidade)", Default = false,
-    Callback = function(v)
-        S.God = v
-        local c = getChar()
-        if v and c then
-            ff = Instance.new("ForceField")
-            ff.Visible = false
-            ff.Parent = c
-        else
-            if ff then ff:Destroy() ff = nil end
-            local h = getHum() if h then h.MaxHealth = 100 h.Health = 100 end
-        end
-    end })
 
--- Invisibility (Visual)
-local orig = {}
-local function aplicarInvis(v)
-    local c = getChar() if not c then return end
-    for _, o in ipairs(c:GetDescendants()) do
-        if (o:IsA("BasePart") and o.Name ~= "HumanoidRootPart") or o:IsA("Decal") then
-            if v then
-                if orig[o] == nil then orig[o] = o.Transparency end
-                o.Transparency = 1
-            else
-                o.Transparency = orig[o] or 0
+    return names
+end
+
+local function findPlayer(name)
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player.Name == name or player.DisplayName == name then
+            return player
+        end
+    end
+end
+
+local function copyText(value)
+    if setclipboard then
+        local success = pcall(setclipboard, tostring(value))
+        return success
+    elseif toclipboard then
+        local success = pcall(toclipboard, tostring(value))
+        return success
+    end
+
+    return false
+end
+
+-- Movement
+local function stopFly()
+    flying = false
+
+    local root = getRoot()
+
+    if root then
+        for _, name in ipairs({
+            "LoserHubFlyVelocity",
+            "LoserHubFlyGyro"
+        }) do
+            local object = root:FindFirstChild(name)
+
+            if object then
+                object:Destroy()
             end
         end
     end
 end
-Jog:Toggle({ Title = "Invisibilidade", Desc = "Muda só no seu lado (cliente)", Default = false,
-    Callback = function(v) S.Invis = v aplicarInvis(v) end })
 
-Jog:Button({ Title = "Reset Character", Desc = "Mata o personagem",
-    Callback = function() local h = getHum() if h then h.Health = 0 end end })
+local function startFly()
+    local root = getRoot()
 
-Jog:Button({ Title = "Respawn", Desc = "Renasce no mesmo lugar",
-    Callback = function()
-        local r = getRoot()
-        local pos = r and r.CFrame
-        local h = getHum() if h then h.Health = 0 end
-        if pos then
-            LocalPlayer.CharacterAdded:Wait()
-            local nr = LocalPlayer.Character:WaitForChild("HumanoidRootPart", 5)
-            if nr then task.wait(0.3) nr.CFrame = pos end
-        end
-    end })
-
-Jog:Slider({ Title = "Tamanho do personagem", Desc = "Funciona em R15", Value = { Min = 1, Max = 10, Default = 1 },
-    Callback = function(v)
-        S.Escala = v
-        local h = getHum() if not h then return end
-        for _, n in ipairs({ "BodyHeightScale", "BodyWidthScale", "BodyDepthScale", "HeadScale" }) do
-            local o = h:FindFirstChild(n) if o then o.Value = v end
-        end
-    end })
-
-Jog:Slider({ Title = "Gravidade", Value = { Min = 0, Max = 400, Default = math.floor(workspace.Gravity) },
-    Callback = function(v) workspace.Gravity = v end })
-
-Jog:Toggle({ Title = "Freeze Character", Default = false,
-    Callback = function(v) local r = getRoot() if r then r.Anchored = v end end })
-
-------------------------------------------------------------------
--- ESP
-------------------------------------------------------------------
-local Vis = Window:Tab({ Title = "Visual", Icon = "eye" })
-local ESP = { On = false, Highlight = false, Nomes = false, Dist = false, Caixas = false }
-local objs = {}
-
-local function limparESP(p)
-    local o = objs[p]
-    if o then
-        for _, i in pairs({ o.hl, o.gui, o.box }) do if i then i:Destroy() end end
-        objs[p] = nil
+    if not root then
+        return
     end
+
+    stopFly()
+    flying = true
+
+    local velocity = Instance.new("BodyVelocity")
+    velocity.Name = "LoserHubFlyVelocity"
+    velocity.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+    velocity.Velocity = Vector3.zero
+    velocity.Parent = root
+
+    local gyro = Instance.new("BodyGyro")
+    gyro.Name = "LoserHubFlyGyro"
+    gyro.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
+    gyro.P = 10000
+    gyro.CFrame = Camera.CFrame
+    gyro.Parent = root
+
+    addConnection(RunService.RenderStepped:Connect(function()
+        if not flying or not root.Parent then
+            stopFly()
+            return
+        end
+
+        local direction = Vector3.zero
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            direction += Camera.CFrame.LookVector
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            direction -= Camera.CFrame.LookVector
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            direction -= Camera.CFrame.RightVector
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            direction += Camera.CFrame.RightVector
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            direction += Vector3.yAxis
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+            direction -= Vector3.yAxis
+        end
+
+        velocity.Velocity = direction.Magnitude > 0
+            and direction.Unit * flySpeed
+            or Vector3.zero
+
+        gyro.CFrame = Camera.CFrame
+    end))
 end
 
-local function criarESP(p, char, root)
-    limparESP(p)
-    local o = { root = root }
-    o.hl = Instance.new("Highlight")
-    o.hl.FillColor = Color3.fromRGB(255, 60, 60)
-    o.hl.OutlineColor = Color3.new(1, 1, 1)
-    o.hl.FillTransparency = 0.5
-    o.hl.Adornee = char
-    o.hl.Parent = char
+local function setNoclip(state)
+    noclip = state
 
-    o.gui = Instance.new("BillboardGui")
-    o.gui.AlwaysOnTop = true
-    o.gui.Size = UDim2.fromOffset(160, 40)
-    o.gui.StudsOffset = Vector3.new(0, 3.5, 0)
-    o.gui.Adornee = root
-    o.gui.Parent = root
-    o.txt = Instance.new("TextLabel")
-    o.txt.BackgroundTransparency = 1
-    o.txt.Size = UDim2.fromScale(1, 1)
-    o.txt.TextColor3 = Color3.new(1, 1, 1)
-    o.txt.TextStrokeTransparency = 0
-    o.txt.TextScaled = true
-    o.txt.Font = Enum.Font.GothamBold
-    o.txt.Parent = o.gui
+    if not state then
+        local character = getCharacter()
 
-    o.box = Instance.new("BoxHandleAdornment")
-    o.box.Size = Vector3.new(4, 5.5, 1.5)
-    o.box.Color3 = Color3.fromRGB(255, 60, 60)
-    o.box.Transparency = 0.6
-    o.box.AlwaysOnTop = true
-    o.box.ZIndex = 5
-    o.box.Adornee = root
-    o.box.Parent = root
-    objs[p] = o
-end
-
-RunService.RenderStepped:Connect(function()
-    for _, p in ipairs(Players:GetPlayers()) do
-        if p ~= LocalPlayer then
-            local c = p.Character
-            local r = c and c:FindFirstChild("HumanoidRootPart")
-            if ESP.On and r then
-                local o = objs[p]
-                if not o or o.root ~= r or not o.hl.Parent then criarESP(p, c, r) o = objs[p] end
-                o.hl.Enabled = ESP.Highlight
-                o.box.Visible = ESP.Caixas
-                o.gui.Enabled = ESP.Nomes or ESP.Dist
-                local t = ESP.Nomes and p.DisplayName or ""
-                if ESP.Dist then
-                    local mr = getRoot()
-                    local d = mr and math.floor((mr.Position - r.Position).Magnitude) or 0
-                    t = t .. (ESP.Nomes and "\n" or "") .. d .. "m"
+        if character then
+            for _, part in ipairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = true
                 end
-                o.txt.Text = t
-            else
-                limparESP(p)
             end
         end
     end
-end)
-Players.PlayerRemoving:Connect(limparESP)
-
-Vis:Toggle({ Title = "ESP de jogadores", Desc = "Liga o sistema; escolha o que mostrar abaixo", Default = false,
-    Callback = function(v) ESP.On = v end })
-Vis:Toggle({ Title = "Highlight de jogadores", Default = false, Callback = function(v) ESP.Highlight = v end })
-Vis:Toggle({ Title = "Mostrar nomes", Default = false, Callback = function(v) ESP.Nomes = v end })
-Vis:Toggle({ Title = "Mostrar distância", Default = false, Callback = function(v) ESP.Dist = v end })
-Vis:Toggle({ Title = "Mostrar caixas ao redor dos jogadores", Default = false, Callback = function(v) ESP.Caixas = v end })
-Vis:Slider({ Title = "Alterar FOV da câmera", Value = { Min = 30, Max = 120, Default = 70 },
-    Callback = function(v) Camera.FieldOfView = v end })
-
-------------------------------------------------------------------
--- Camera
-------------------------------------------------------------------
-local Cam = Window:Tab({ Title = "Câmera", Icon = "camera" })
-
--- Free Camera (PC)
-local fc = { on = false, pos = Vector3.zero, rot = Vector2.zero, vel = 2, conn = nil }
-local function pararFC()
-    fc.on = false
-    if fc.conn then fc.conn:Disconnect() fc.conn = nil end
-    CAS:UnbindAction("HubFreeCam")
-    Camera.CameraType = Enum.CameraType.Custom
 end
-local function iniciarFC()
-    fc.on = true
-    local x, y = Camera.CFrame:ToOrientation()
-    fc.pos = Camera.CFrame.Position
-    fc.rot = Vector2.new(x, y)
-    Camera.CameraType = Enum.CameraType.Scriptable
-    CAS:BindActionAtPriority("HubFreeCam", function() return Enum.ContextActionResult.Sink end, false,
-        Enum.ContextActionPriority.High.Value,
-        Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D,
-        Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Space)
-    fc.conn = RunService.RenderStepped:Connect(function()
-        if UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
-            local d = UIS:GetMouseDelta()
-            fc.rot = Vector2.new(math.clamp(fc.rot.X - d.Y * 0.004, -1.5, 1.5), fc.rot.Y - d.X * 0.004)
+
+local function setWalkSpeed(value)
+    local humanoid = getHumanoid()
+
+    if humanoid then
+        humanoid.WalkSpeed = value
+    end
+end
+
+local function setJumpPower(value)
+    local humanoid = getHumanoid()
+
+    if humanoid then
+        humanoid.UseJumpPower = true
+        humanoid.JumpPower = value
+    end
+end
+
+local function setCharacterScale(value)
+    local humanoid = getHumanoid()
+
+    if not humanoid then
+        return
+    end
+
+    for _, name in ipairs({
+        "BodyHeightScale",
+        "BodyWidthScale",
+        "BodyDepthScale",
+        "HeadScale"
+    }) do
+        local scale = humanoid:FindFirstChild(name)
+
+        if scale then
+            scale.Value = value
         end
-        local cf = CFrame.fromOrientation(fc.rot.X, fc.rot.Y, 0)
-        local m = Vector3.zero
-        if UIS:IsKeyDown(Enum.KeyCode.W) then m += cf.LookVector end
-        if UIS:IsKeyDown(Enum.KeyCode.S) then m -= cf.LookVector end
-        if UIS:IsKeyDown(Enum.KeyCode.D) then m += cf.RightVector end
-        if UIS:IsKeyDown(Enum.KeyCode.A) then m -= cf.RightVector end
-        if UIS:IsKeyDown(Enum.KeyCode.E) then m += Vector3.yAxis end
-        if UIS:IsKeyDown(Enum.KeyCode.Q) then m -= Vector3.yAxis end
-        fc.pos += m * fc.vel
-        Camera.CFrame = CFrame.new(fc.pos) * cf
+    end
+end
+
+local function setInvisible(state)
+    local character = getCharacter()
+
+    if not character then
+        return
+    end
+
+    for _, object in ipairs(character:GetDescendants()) do
+        if object:IsA("BasePart") or object:IsA("Decal") then
+            if state then
+                if object:GetAttribute("LoserHubOldTransparency") == nil then
+                    object:SetAttribute(
+                        "LoserHubOldTransparency",
+                        object.Transparency
+                    )
+                end
+
+                object.Transparency = 1
+            else
+                local old = object:GetAttribute("LoserHubOldTransparency")
+
+                if old ~= nil then
+                    object.Transparency = old
+                    object:SetAttribute("LoserHubOldTransparency", nil)
+                end
+            end
+        end
+    end
+end
+
+local function setFrozen(state)
+    frozen = state
+
+    local root = getRoot()
+
+    if root then
+        root.Anchored = state
+    end
+end
+
+local function resetCharacter()
+    local humanoid = getHumanoid()
+
+    if humanoid then
+        humanoid.Health = 0
+    end
+end
+
+local function respawnAtSamePosition()
+    local root = getRoot()
+
+    if not root then
+        return
+    end
+
+    local position = root.CFrame
+    local connection
+
+    connection = LocalPlayer.CharacterAdded:Connect(function(character)
+        connection:Disconnect()
+
+        local newRoot = character:WaitForChild("HumanoidRootPart", 10)
+
+        if newRoot then
+            newRoot.CFrame = position
+        end
     end)
+
+    resetCharacter()
 end
-Cam:Toggle({ Title = "Free Camera", Desc = "WASD move, Q/E desce/sobe, botão direito gira (PC)", Default = false,
-    Callback = function(v) if v then iniciarFC() else pararFC() end end })
-Cam:Slider({ Title = "Velocidade da Free Camera", Value = { Min = 1, Max = 10, Default = 2 },
-    Callback = function(v) fc.vel = v end })
 
-Cam:Button({ Title = "First Person", Desc = "Primeira pessoa",
-    Callback = function() LocalPlayer.CameraMode = Enum.CameraMode.LockFirstPerson end })
-Cam:Button({ Title = "Third Person", Desc = "Terceira pessoa",
-    Callback = function()
-        LocalPlayer.CameraMode = Enum.CameraMode.Classic
-        LocalPlayer.CameraMaxZoomDistance = 128
-    end })
-Cam:Slider({ Title = "Field of View", Value = { Min = 30, Max = 120, Default = 70 },
-    Callback = function(v) Camera.FieldOfView = v end })
+-- ESP
+local function removeESP(player)
+    local objects = espObjects[player]
 
--- Camera Shake
-local shake = 0
-Cam:Toggle({ Title = "Camera Shake", Default = false,
-    Callback = function(v)
-        RunService:UnbindFromRenderStep("HubShake")
-        if v then
-            RunService:BindToRenderStep("HubShake", Enum.RenderPriority.Camera.Value + 1, function()
-                local a = shake * 0.01
-                Camera.CFrame = Camera.CFrame * CFrame.Angles(
-                    (math.random() - 0.5) * a, (math.random() - 0.5) * a, (math.random() - 0.5) * a)
-            end)
+    if not objects then
+        return
+    end
+
+    for _, object in pairs(objects) do
+        pcall(function()
+            object:Destroy()
+        end)
+    end
+
+    espObjects[player] = nil
+end
+
+local function createESP(player)
+    if player == LocalPlayer or espObjects[player] then
+        return
+    end
+
+    local character = getCharacter(player)
+    local root = getRoot(player)
+
+    if not character or not root then
+        return
+    end
+
+    local objects = {}
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "LoserHubHighlight"
+    highlight.Adornee = character
+    highlight.FillColor = Color3.fromRGB(140, 70, 255)
+    highlight.OutlineColor = Color3.fromRGB(220, 190, 255)
+    highlight.FillTransparency = 0.65
+    highlight.OutlineTransparency = 0
+    highlight.Enabled = showHighlights
+    highlight.Parent = character
+
+    objects.Highlight = highlight
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "LoserHubName"
+    billboard.Adornee = root
+    billboard.Size = UDim2.fromOffset(180, 40)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Enabled = showNames or showDistance
+    billboard.Parent = root
+
+    local label = Instance.new("TextLabel")
+    label.BackgroundTransparency = 1
+    label.Size = UDim2.fromScale(1, 1)
+    label.Font = Enum.Font.GothamBold
+    label.TextColor3 = Color3.fromRGB(220, 190, 255)
+    label.TextStrokeTransparency = 0.25
+    label.TextScaled = true
+    label.Parent = billboard
+
+    objects.Billboard = billboard
+    objects.Label = label
+
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = "LoserHubBox"
+    box.Adornee = root
+    box.Size = Vector3.new(4, 6, 2)
+    box.Color3 = Color3.fromRGB(140, 70, 255)
+    box.Transparency = 0.5
+    box.AlwaysOnTop = true
+    box.ZIndex = 5
+    box.Visible = showBoxes
+    box.Parent = root
+
+    objects.Box = box
+
+    espObjects[player] = objects
+end
+
+local function clearESP()
+    for player in pairs(espObjects) do
+        removeESP(player)
+    end
+end
+
+local function refreshESP()
+    clearESP()
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        createESP(player)
+    end
+end
+
+local function updateESP()
+    for player, objects in pairs(espObjects) do
+        local root = getRoot(player)
+
+        if not root then
+            removeESP(player)
+        else
+            local localRoot = getRoot()
+            local distance = localRoot
+                and math.floor((localRoot.Position - root.Position).Magnitude)
+                or 0
+
+            local parts = {}
+
+            if showNames then
+                table.insert(parts, player.DisplayName)
+            end
+
+            if showDistance then
+                table.insert(parts, tostring(distance) .. "m")
+            end
+
+            objects.Label.Text = table.concat(parts, " | ")
+            objects.Billboard.Enabled = showNames or showDistance
+            objects.Highlight.Enabled = showHighlights
+            objects.Box.Visible = showBoxes
         end
-    end })
-Cam:Slider({ Title = "Intensidade do shake", Value = { Min = 1, Max = 20, Default = 5 },
-    Callback = function(v) shake = v end })
-
-------------------------------------------------------------------
--- Teleport
-------------------------------------------------------------------
-local Tp = Window:Tab({ Title = "Teleport", Icon = "map-pin" })
-local alvo
-local function listaJogadores()
-    local l = {}
-    for _, p in ipairs(Players:GetPlayers()) do if p ~= LocalPlayer then table.insert(l, p.Name) end end
-    if #l == 0 then l = { "(nenhum jogador)" } end
-    return l
+    end
 end
-local dd = Tp:Dropdown({ Title = "Escolha um jogador", Values = listaJogadores(),
-    Callback = function(v) alvo = v end })
-Tp:Button({ Title = "Atualizar lista", Callback = function()
-    pcall(function() dd:Refresh(listaJogadores()) end)
-end })
-Tp:Button({ Title = "Teleport para o jogador", Callback = function()
-    local p = alvo and Players:FindFirstChild(alvo)
-    local tr = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-    local r = getRoot()
-    if tr and r then r.CFrame = tr.CFrame * CFrame.new(0, 0, 3)
-    else notificar("Teleport", "Jogador inválido ou sem personagem") end
-end })
-Tp:Button({ Title = "Teleport para o spawn", Callback = function()
-    local r = getRoot() if not r then return end
-    local sp = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
-    r.CFrame = sp and (sp.CFrame * CFrame.new(0, 5, 0)) or CFrame.new(0, 10, 0)
-end })
-local salvo
-Tp:Button({ Title = "Salvar localização", Callback = function()
-    local r = getRoot()
-    if r then salvo = r.CFrame notificar("Localização", "Posição salva!") end
-end })
-Tp:Button({ Title = "Voltar à localização salva", Callback = function()
-    local r = getRoot()
-    if r and salvo then r.CFrame = salvo else notificar("Localização", "Nenhuma posição salva") end
-end })
 
-------------------------------------------------------------------
+-- Teleport
+local function teleportToPlayer(player)
+    local targetRoot = player and getRoot(player)
+    local root = getRoot()
+
+    if targetRoot and root then
+        root.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
+    else
+        notify(L("noPlayer"))
+    end
+end
+
+local function teleportToSpawn()
+    local root = getRoot()
+
+    if not root then
+        return
+    end
+
+    local spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+
+    if spawn then
+        root.CFrame = spawn.CFrame + Vector3.new(0, 4, 0)
+    else
+        notify(L("noSpawn"))
+    end
+end
+
+local function saveCurrentPosition()
+    local root = getRoot()
+
+    if root then
+        savedPosition = root.CFrame
+        notify(L("saved"))
+    end
+end
+
+local function returnToSavedPosition()
+    local root = getRoot()
+
+    if root and savedPosition then
+        root.CFrame = savedPosition
+    else
+        notify(L("noPosition"))
+    end
+end
+
+-- Camera
+local function setFreeCamera(state)
+    freeCamera = state
+
+    if state then
+        originalCameraType = Camera.CameraType
+        originalCameraSubject = Camera.CameraSubject
+        Camera.CameraType = Enum.CameraType.Scriptable
+    else
+        Camera.CameraType = originalCameraType
+        Camera.CameraSubject = originalCameraSubject
+    end
+end
+
+local function updateFreeCamera()
+    if not freeCamera then
+        return
+    end
+
+    local direction = Vector3.zero
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+        direction += Camera.CFrame.LookVector
+    end
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+        direction -= Camera.CFrame.LookVector
+    end
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+        direction -= Camera.CFrame.RightVector
+    end
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+        direction += Camera.CFrame.RightVector
+    end
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.E) then
+        direction += Vector3.yAxis
+    end
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+        direction -= Vector3.yAxis
+    end
+
+    if direction.Magnitude > 0 then
+        Camera.CFrame += direction.Unit * (cameraSpeed / 10)
+    end
+end
+
 -- Information
-------------------------------------------------------------------
-local Inf = Window:Tab({ Title = "Informações", Icon = "info" })
-local nomeJogo = "Desconhecido"
-pcall(function() nomeJogo = MPS:GetProductInfo(game.PlaceId).Name end)
+local function getPing()
+    local success, result = pcall(function()
+        return Stats.Network.ServerStatsItem["Data Ping"]:GetValueString()
+    end)
 
-Inf:Paragraph({ Title = "Nome do jogador", Desc = LocalPlayer.Name .. " (" .. LocalPlayer.DisplayName .. ")" })
-Inf:Paragraph({ Title = "User ID", Desc = tostring(LocalPlayer.UserId) })
-Inf:Paragraph({ Title = "Nome do jogo", Desc = nomeJogo })
-local pFps = Inf:Paragraph({ Title = "FPS", Desc = "..." })
-local pPing = Inf:Paragraph({ Title = "Ping", Desc = "..." })
-Inf:Paragraph({ Title = "Versão do Hub", Desc = CONFIG.Version })
+    return success and result or L("unknown")
+end
 
-local frames = 0
-RunService.RenderStepped:Connect(function() frames += 1 end)
-task.spawn(function()
-    while task.wait(1) do
-        local fps = frames frames = 0
-        local ping = "?"
-        pcall(function() ping = Stats.Network.ServerStatsItem["Data Ping"]:GetValueString() end)
-        pcall(function() pFps:SetDesc(tostring(fps)) end)
-        pcall(function() pPing:SetDesc(tostring(ping)) end)
+local function getExecutorName()
+    if identifyexecutor then
+        local success, result = pcall(identifyexecutor)
+
+        if success then
+            return tostring(result)
+        end
     end
-end)
 
-------------------------------------------------------------------
--- Reapply values upon rebirth
-------------------------------------------------------------------
-LocalPlayer.CharacterAdded:Connect(function(c)
-    local h = c:WaitForChild("Humanoid", 10)
-    task.wait(0.5)
-    if not h then return end
-    if S.SpeedOn then h.WalkSpeed = S.Speed end
-    if S.JumpOn then h.UseJumpPower = true h.JumpPower = S.Jump end
-    if S.Invis then aplicarInvis(true) end
-    if S.God then
-        ff = Instance.new("ForceField") ff.Visible = false ff.Parent = c
+    return L("unknown")
+end
+
+local function getGameName()
+    local success, result = pcall(function()
+        return MarketplaceService:GetProductInfo(game.PlaceId).Name
+    end)
+
+    return success and result or L("unknown")
+end
+
+-- Main hub
+local function CarregarHub()
+    if hubGen then
+        pcall(function()
+            hubGen:Destroy()
+        end)
     end
-end)
 
-notificar("LoserHub", "Hub carregado!")
+    disconnectAll()
+
+    hubGen = WindUI:CreateWindow({
+        Title = "LoserHub 1.1.0",
+        Icon = "zap",
+        Author = "LoserHub",
+        Folder = "LoserHub",
+        Size = UDim2.fromOffset(580, 460),
+        Transparent = true,
+        Theme = "Dark",
+        Resizable = true,
+        SideBarWidth = 170,
+        ScrollBarEnabled = true
+    })
+
+    local MovementTab = hubGen:Tab({
+        Title = L("movement"),
+        Icon = "footprints"
+    })
+
+    local PlayerTab = hubGen:Tab({
+        Title = L("player"),
+        Icon = "user"
+    })
+
+    local VisualTab = hubGen:Tab({
+        Title = L("visual"),
+        Icon = "eye"
+    })
+
+    local CameraTab = hubGen:Tab({
+        Title = L("camera"),
+        Icon = "camera"
+    })
+
+    local TeleportTab = hubGen:Tab({
+        Title = L("teleport"),
+        Icon = "map-pin"
+    })
+
+    local InfoTab = hubGen:Tab({
+        Title = L("information"),
+        Icon = "info"
+    })
+
+    local DetectionTab = hubGen:Tab({
+        Title = L("detection"),
+        Icon = "scan"
+    })
+
+    local LanguageTab = hubGen:Tab({
+        Title = L("language"),
+        Icon = "languages"
+    })
+
+    -- Movement
+    MovementTab:Section({
+        Title = L("movement")
+    })
+
+    MovementTab:Toggle({
+        Title = L("fly"),
+        Value = false,
+        Callback = function(value)
+            if value then
+                startFly()
+            else
+                stopFly()
+            end
+        end
+    })
+
+    MovementTab:Slider({
+        Title = L("flySpeed"),
+        Value = {
+            Min = 10,
+            Max = 200,
+            Default = 50
+        },
+        Callback = function(value)
+            flySpeed = value
+        end
+    })
+
+    MovementTab:Slider({
+        Title = L("walkSpeed"),
+        Value = {
+            Min = 16,
+            Max = 250,
+            Default = 16
+        },
+        Callback = setWalkSpeed
+    })
+
+    MovementTab:Slider({
+        Title = L("jumpPower"),
+        Value = {
+            Min = 50,
+            Max = 250,
+            Default = 50
+        },
+        Callback = setJumpPower
+    })
+
+    MovementTab:Toggle({
+        Title = L("infiniteJump"),
+        Value = false,
+        Callback = function(value)
+            infiniteJump = value
+        end
+    })
+
+    MovementTab:Toggle({
+        Title = L("noclip"),
+        Value = false,
+        Callback = setNoclip
+    })
+
+    -- Player
+    PlayerTab:Section({
+        Title = L("player")
+    })
+
+    PlayerTab:Toggle({
+        Title = L("godMode"),
+        Value = false,
+        Callback = function(value)
+            local humanoid = getHumanoid()
+
+            if humanoid then
+                if value then
+                    humanoid.MaxHealth = 1000000
+                    humanoid.Health = humanoid.MaxHealth
+                else
+                    humanoid.MaxHealth = 100
+                    humanoid.Health = math.min(humanoid.Health, 100)
+                end
+            end
+        end
+    })
+
+    PlayerTab:Toggle({
+        Title = L("invisible"),
+        Value = false,
+        Callback = setInvisible
+    })
+
+    PlayerTab:Button({
+        Title = L("reset"),
+        Callback = resetCharacter
+    })
+
+    PlayerTab:Button({
+        Title = L("respawn"),
+        Callback = respawnAtSamePosition
+    })
+
+    PlayerTab:Slider({
+        Title = L("characterSize"),
+        Value = {
+            Min = 0.5,
+            Max = 2,
+            Default = 1
+        },
+        Callback = setCharacterScale
+    })
+
+    PlayerTab:Slider({
+        Title = L("gravity"),
+        Value = {
+            Min = 0,
+            Max = 300,
+            Default = originalGravity
+        },
+        Callback = function(value)
+            workspace.Gravity = value
+        end
+    })
+
+    PlayerTab:Toggle({
+        Title = L("freeze"),
+        Value = false,
+        Callback = setFrozen
+    })
+
+    -- Visual
+    VisualTab:Section({
+        Title = L("visual")
+    })
+
+    VisualTab:Toggle({
+        Title = L("esp"),
+        Value = false,
+        Callback = function(value)
+            if value then
+                refreshESP()
+            else
+                clearESP()
+            end
+        end
+    })
+
+    VisualTab:Toggle({
+        Title = L("highlight"),
+        Value = true,
+        Callback = function(value)
+            showHighlights = value
+            updateESP()
+        end
+    })
+
+    VisualTab:Toggle({
+        Title = L("names"),
+        Value = true,
+        Callback = function(value)
+            showNames = value
+            updateESP()
+        end
+    })
+
+    VisualTab:Toggle({
+        Title = L("distance"),
+        Value = true,
+        Callback = function(value)
+            showDistance = value
+            updateESP()
+        end
+    })
+
+    VisualTab:Toggle({
+        Title = L("boxes"),
+        Value = true,
+        Callback = function(value)
+            showBoxes = value
+            updateESP()
+        end
+    })
+
+    VisualTab:Slider({
+        Title = L("fov"),
+        Value = {
+            Min = 40,
+            Max = 120,
+            Default = Camera.FieldOfView
+        },
+        Callback = function(value)
+            Camera.FieldOfView = value
+        end
+    })
+
+    -- Camera
+    CameraTab:Section({
+        Title = L("camera")
+    })
+
+    CameraTab:Toggle({
+        Title = L("freeCamera"),
+        Value = false,
+        Callback = setFreeCamera
+    })
+
+    CameraTab:Slider({
+        Title = L("freeCameraSpeed"),
+        Value = {
+            Min = 10,
+            Max = 200,
+            Default = 50
+        },
+        Callback = function(value)
+            cameraSpeed = value
+        end
+    })
+
+    CameraTab:Toggle({
+        Title = L("firstPerson"),
+        Value = false,
+        Callback = function(value)
+            LocalPlayer.CameraMode = value
+                and Enum.CameraMode.LockFirstPerson
+                or Enum.CameraMode.Classic
+        end
+    })
+
+    CameraTab:Button({
+        Title = L("thirdPerson"),
+        Callback = function()
+            LocalPlayer.CameraMode = Enum.CameraMode.Classic
+        end
+    })
+
+    CameraTab:Toggle({
+        Title = L("cameraShake"),
+        Value = false,
+        Callback = function(value)
+            cameraShake = value
+        end
+    })
+
+    -- Teleport
+    TeleportTab:Section({
+        Title = L("teleport")
+    })
+
+    local PlayerDropdown = TeleportTab:Dropdown({
+        Title = L("selectPlayer"),
+        Values = getPlayerNames(),
+        Callback = function(value)
+            selectedPlayer = findPlayer(value)
+        end
+    })
+
+    TeleportTab:Button({
+        Title = L("refreshPlayers"),
+        Callback = function()
+            PlayerDropdown:Refresh(getPlayerNames())
+        end
+    })
+
+    TeleportTab:Button({
+        Title = L("teleportPlayer"),
+        Callback = function()
+            teleportToPlayer(selectedPlayer)
+        end
+    })
+
+    TeleportTab:Button({
+        Title = L("teleportSpawn"),
+        Callback = teleportToSpawn
+    })
+
+    TeleportTab:Button({
+        Title = L("savePosition"),
+        Callback = saveCurrentPosition
+    })
+
+    TeleportTab:Button({
+        Title = L("returnPosition"),
+        Callback = returnToSavedPosition
+    })
+
+    -- Information
+    InfoTab:Section({
+        Title = L("information")
+    })
+
+    InfoTab:Paragraph({
+        Title = L("playerName"),
+        Content = LocalPlayer.Name
+    })
+
+    InfoTab:Paragraph({
+        Title = L("userId"),
+        Content = userId
+    })
+
+    InfoTab:Paragraph({
+        Title = L("gameName"),
+        Content = getGameName()
+    })
+
+    InfoTab:Paragraph({
+        Title = "Place ID",
+        Content = tostring(game.PlaceId)
+    })
+
+    InfoTab:Paragraph({
+        Title = L("executor"),
+        Content = getExecutorName()
+    })
+
+    InfoTab:Paragraph({
+        Title = L("ping"),
+        Content = getPing()
+    })
+
+    InfoTab:Paragraph({
+        Title = L("version"),
+        Content = CONFIG.Version
+    })
+
+    -- Detection
+    DetectionTab:Section({
+        Title = L("detection")
+    })
+
+    DetectionTab:Button({
+        Title = L("scanEnvironment"),
+        Callback = function()
+            local detected = {}
+
+            if identifyexecutor then
+                table.insert(detected, "Executor identification available")
+            end
+
+            if getgenv then
+                table.insert(detected, "getgenv available")
+            end
+
+            if isfile and readfile and writefile then
+                table.insert(detected, "File functions available")
+            end
+
+            if setclipboard or toclipboard then
+                table.insert(detected, "Clipboard available")
+            end
+
+            if #detected == 0 then
+                notify(L("unknown"))
+            else
+                notify(table.concat(detected, "\n"))
+            end
+        end
+    })
+
+    DetectionTab:Button({
+        Title = L("scanPlayers"),
+        Callback = function()
+            local suspicious = {}
+
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer then
+                    local humanoid = getHumanoid(player)
+
+                    if humanoid then
+                        if humanoid.WalkSpeed > 40 then
+                            table.insert(
+                                suspicious,
+                                player.Name .. ": High WalkSpeed"
+                            )
+                        end
+
+                        if humanoid.JumpPower > 100 then
+                            table.insert(
+                                suspicious,
+                                player.Name .. ": High JumpPower"
+                            )
+                        end
+                    end
+                end
+            end
+
+            if #suspicious == 0 then
+                notify(L("noSuspicious"))
+            else
+                notify(table.concat(suspicious, "\n"))
+            end
+        end
+    })
+
+    -- Language
+    LanguageTab:Section({
+        Title = L("language")
+    })
+
+    LanguageTab:Dropdown({
+        Title = L("selectLanguage"),
+        Values = {
+            "English",
+            "Português (Brasil)",
+            "Español"
+        },
+        Value = language == "pt" and "Português (Brasil)"
+            or language == "es" and "Español"
+            or "English",
+
+        Callback = function(value)
+            local selected = ({
+                ["English"] = "en",
+                ["Português (Brasil)"] = "pt",
+                ["Español"] = "es"
+            })[value]
+
+            if selected and TXT[selected] then
+                language = selected
+                save.lang = selected
+                writeSave()
+
+                notify(L("languageSaved"))
+
+                task.wait(1)
+                CarregarHub()
+            end
+        end
+    })
+
+    hubGen:Tag({
+        Title = CONFIG.Version,
+        Color = Color3.fromRGB(140, 70, 255)
+    })
+
+    notify(L("loaded"))
+end
+
+-- Key window
+local function AbrirKey()
+    local KeyWindow = WindUI:CreateWindow({
+        Title = L("keyTitle"),
+        Icon = "lock",
+        Author = "LoserHub",
+        Folder = "LoserHub",
+        Size = UDim2.fromOffset(420, 320),
+        Transparent = true,
+        Theme = "Dark",
+        Resizable = false,
+        SideBarWidth = 150
+    })
+
+    local KeyTab = KeyWindow:Tab({
+        Title = "Key",
+        Icon = "key"
+    })
+
+    KeyTab:Section({
+        Title = L("keyTitle")
+    })
+
+    KeyTab:Paragraph({
+        Title = "LoserHub 1.1.0",
+        Content = L("keyDescription")
+    })
+
+    local enteredKey = ""
+
+    KeyTab:Input({
+        Title = L("keyInput"),
+        Placeholder = "000000",
+        Callback = function(value)
+            enteredKey = tostring(value)
+        end
+    })
+
+    KeyTab:Button({
+        Title = L("copyLink"),
+        Callback = function()
+            if copyText(CONFIG.KeyLink) then
+                notify(L("copied"))
+            else
+                notify(L("noClipboard"))
+            end
+        end
+    })
+
+    KeyTab:Button({
+        Title = L("verify"),
+        Callback = function()
+            if isKeyValid(enteredKey) then
+                save.keyOk = enteredKey
+                writeSave()
+
+                notify(L("validKey"))
+
+                pcall(function()
+                    KeyWindow:Destroy()
+                end)
+
+                CarregarHub()
+            else
+                notify(L("invalidKey"))
+            end
+        end
+    })
+
+    KeyTab:Paragraph({
+        Title = L("userId"),
+        Content = userId
+    })
+end
+
+-- Runtime events
+addConnection(Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function()
+        task.wait(1)
+
+        if espObjects[player] then
+            removeESP(player)
+            createESP(player)
+        end
+    end)
+end))
+
+addConnection(Players.PlayerRemoving:Connect(function(player)
+    removeESP(player)
+
+    if selectedPlayer == player then
+        selectedPlayer = nil
+    end
+end))
+
+addConnection(LocalPlayer.CharacterAdded:Connect(function(character)
+    task.wait(1)
+
+    Camera = workspace.CurrentCamera
+
+    if noclip then
+        for _, part in ipairs(character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+
+    if frozen then
+        local root = character:WaitForChild("HumanoidRootPart", 10)
+
+        if root then
+            root.Anchored = true
+        end
+    end
+end))
+
+addConnection(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+    Camera = workspace.CurrentCamera
+end))
+
+addConnection(RunService.Stepped:Connect(function()
+    if noclip then
+        local character = getCharacter()
+
+        if character then
+            for _, part in ipairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+    end
+end))
+
+addConnection(UserInputService.JumpRequest:Connect(function()
+    if infiniteJump then
+        local humanoid = getHumanoid()
+
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end))
+
+addConnection(RunService.RenderStepped:Connect(function()
+    updateESP()
+    updateFreeCamera()
+
+    if cameraShake and Camera then
+        Camera.CFrame = Camera.CFrame * CFrame.new(
+            math.random(-2, 2) / 1000,
+            math.random(-2, 2) / 1000,
+            0
+        )
+    end
+end))
+
+addConnection(UserInputService.WindowFocusReleased:Connect(function()
+    if flying then
+        stopFly()
+    end
+end))
+
+-- Start
+CarregarHub()
